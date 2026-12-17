@@ -5,4 +5,4 @@ metadata:
   namespace: crossplane-system
 data:
   environment: "uat"
-  platform_version: "v0.1.0-uat"
+  platform_version: "v0.1.1-uat"
