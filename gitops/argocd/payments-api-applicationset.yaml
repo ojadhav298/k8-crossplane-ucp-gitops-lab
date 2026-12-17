@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: payments-api-workloads
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - env: sandbox
+            replicas: "1"
+          - env: uat
+            replicas: "1"
+          - env: prod
+            replicas: "2"
+  template:
+    metadata:
+      name: "payments-api-{{.env}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/ojadhav298/k8-crossplane-ucp-gitops-lab.git
+        targetRevision: main
+        path: "workloads/payments-api/overlays/{{.env}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "team-payments-{{.env}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
