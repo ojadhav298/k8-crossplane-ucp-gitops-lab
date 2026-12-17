@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: checkout-ledger-config
+  labels:
+    app: checkout-ledger-service
+    team: checkout
+data:
+  LOG_LEVEL: "info"
+  LEDGER_MODE: "strict-idempotency"
+  METRICS_PORT: "9090"

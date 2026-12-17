@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: team-checkout-prod
+resources:
+  - ../../base
+labels:
+  - pairs:
+      env: prod
+      tier: prod
+    includeSelectors: false
+patches:
+  - target:
+      kind: Deployment
+      name: checkout-ledger-service
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 3
+  - target:
+      kind: ConfigMap
+      name: checkout-ledger-config
+    patch: |-
+      - op: replace
+        path: /data/LOG_LEVEL
+        value: "warn"
