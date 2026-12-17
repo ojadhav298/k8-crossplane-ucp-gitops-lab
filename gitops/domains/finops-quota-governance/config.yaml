@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "spec-finops-quota-governance"
+  namespace: argocd
+  labels:
+    platform.local/domain: "finops-quota-governance"
+    managed-by: argocd-extended-apps
+data:
+  domain: "finops-quota-governance"
+  reconciliation_mode: "automated-prune-selfheal"
+  target_environments: "sandbox,uat,prod"

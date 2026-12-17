@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "spec-developer-portal-catalog"
+  namespace: argocd
+  labels:
+    platform.local/domain: "developer-portal-catalog"
+    managed-by: argocd-extended-apps
+data:
+  domain: "developer-portal-catalog"
+  reconciliation_mode: "automated-prune-selfheal"
+  target_environments: "sandbox,uat,prod"

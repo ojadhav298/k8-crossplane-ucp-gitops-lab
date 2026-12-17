@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "spec-backup-dr-snapshots"
+  namespace: argocd
+  labels:
+    platform.local/domain: "backup-dr-snapshots"
+    managed-by: argocd-extended-apps
+data:
+  domain: "backup-dr-snapshots"
+  reconciliation_mode: "automated-prune-selfheal"
+  target_environments: "sandbox,uat,prod"

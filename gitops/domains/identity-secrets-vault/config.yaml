@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "spec-identity-secrets-vault"
+  namespace: argocd
+  labels:
+    platform.local/domain: "identity-secrets-vault"
+    managed-by: argocd-extended-apps
+data:
+  domain: "identity-secrets-vault"
+  reconciliation_mode: "automated-prune-selfheal"
+  target_environments: "sandbox,uat,prod"

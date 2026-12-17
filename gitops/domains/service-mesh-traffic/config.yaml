@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "spec-service-mesh-traffic"
+  namespace: argocd
+  labels:
+    platform.local/domain: "service-mesh-traffic"
+    managed-by: argocd-extended-apps
+data:
+  domain: "service-mesh-traffic"
+  reconciliation_mode: "automated-prune-selfheal"
+  target_environments: "sandbox,uat,prod"
