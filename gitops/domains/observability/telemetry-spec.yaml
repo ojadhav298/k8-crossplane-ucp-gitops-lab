@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telemetry-pipeline-spec
+  namespace: monitoring
+data:
+  metrics_scraper: "prometheus-opentelemetry"
+  log_retention_days: "dev:7,uat:14,prod:30"

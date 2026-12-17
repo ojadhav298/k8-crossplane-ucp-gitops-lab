@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-controller-spec
+  namespace: ingress-nginx
+data:
+  tls_policy: "TLSv1.2_or_higher"
+  waf_mode: "detection-in-dev-enforce-in-prod"

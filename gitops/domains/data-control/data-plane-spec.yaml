@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: data-control-spec
+  namespace: crossplane-system
+data:
+  composition_engine: "crossplane-v2-pipeline"
+  dr_strategy: "automated-snapshots-prod"

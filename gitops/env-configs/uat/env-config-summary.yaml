@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: "platform-env-inventory-uat"
+  namespace: argocd
+  labels:
+    platform.local/env: "uat"
+    managed-by: argocd-app-of-apps
+data:
+  environment: "uat"
+  gitops_branch: "main"
+  policy_engine: "kyverno-cel-v1.20.0"
+  control_plane: "crossplane-v2.5.0"
+  workloads: "payments-api, checkout-ledger-service"
+  self_heal: "enabled"
