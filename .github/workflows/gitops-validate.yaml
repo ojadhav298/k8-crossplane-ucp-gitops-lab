@@ -1,0 +1,46 @@
+name: GitOps & Platform Manifest Validation
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  validate-manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Render and validate Kustomize overlays
+        run: |
+          set -euo pipefail
+          for env in sandbox uat prod; do
+            echo "Building overlay: $env"
+            kubectl kustomize "workloads/checkout-ledger-service/overlays/${env}" > "/tmp/rendered-${env}.yaml"
+            test -s "/tmp/rendered-${env}.yaml"
+          done
+
+      - name: Validate non-kustomized YAML manifests
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, yaml
+
+          paths = (
+              glob.glob("platform/crossplane/*.yaml")
+              + glob.glob("policies/kyverno/*.yaml")
+              + glob.glob("gitops/argocd/*.yaml")
+              + glob.glob("environments/**/*.yaml", recursive=True)
+          )
+          assert paths, "No platform/gitops/environment YAML files found"
+          for p in sorted(set(paths)):
+              with open(p, "r", encoding="utf-8") as f:
+                  docs = list(yaml.safe_load_all(f))
+              assert any(d is not None for d in docs), f"Empty YAML file: {p}"
+              print(f"Validated YAML: {p} ({len([d for d in docs if d])} doc(s))")
+          PY

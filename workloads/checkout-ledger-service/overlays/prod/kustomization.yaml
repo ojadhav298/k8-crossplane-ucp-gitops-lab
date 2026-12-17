@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: team-checkout-prod
 resources:
   - ../../base
+  - resilience.yaml
 labels:
   - pairs:
       env: prod
