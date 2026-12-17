@@ -1,0 +1,17 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-finops-labels
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments"]
+  matchConditions:
+    - name: team-namespace
+      expression: "object.metadata.namespace.startsWith('team-')"
+  validations:
+    - expression: "'team' in object.metadata.labels && 'env' in object.metadata.labels && object.metadata.labels.env in ['dev', 'staging', 'prod']"
+      message: "Platform Standard: Deployments in team-* namespaces must include 'team' and 'env' (dev|staging|prod) labels."
