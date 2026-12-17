@@ -1,0 +1,22 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: validate-xplatformservice-tier-env
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["platform.local"]
+        apiVersions: ["v1alpha1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["xplatformservices"]
+  validations:
+    - expression: >
+        'env' in object.metadata.labels &&
+        (
+          (object.spec.tier == 'sandbox' && object.metadata.labels.env in ['dev', 'sandbox']) ||
+          (object.spec.tier == 'uat' && object.metadata.labels.env in ['staging', 'uat']) ||
+          (object.spec.tier == 'prod' && object.metadata.labels.env == 'prod')
+        )
+      message: >
+        Platform Policy Violation: XPlatformService spec.tier must match metadata.labels.env
+        (sandbox->dev/sandbox, uat->staging/uat, prod->prod).
