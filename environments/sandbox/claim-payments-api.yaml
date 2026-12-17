@@ -1,0 +1,10 @@
+apiVersion: platform.local/v1alpha1
+kind: XPlatformService
+metadata:
+  name: payments-api
+  namespace: default
+  labels:
+    team: payments
+    env: dev
+spec:
+  tier: sandbox

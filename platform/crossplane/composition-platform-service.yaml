@@ -1,0 +1,56 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: platform-service-namespace-quota
+  labels:
+    platform.local/tier-support: "true"
+spec:
+  compositeTypeRef:
+    apiVersion: platform.local/v1alpha1
+    kind: XPlatformService
+  mode: Pipeline
+  pipeline:
+    - step: render-namespace-and-quota
+      functionRef:
+        name: function-patch-and-transform
+      input:
+        apiVersion: pt.fn.crossplane.io/v1beta1
+        kind: Resources
+        resources:
+          - name: service-namespace
+            base:
+              apiVersion: v1
+              kind: Namespace
+              metadata:
+                labels:
+                  managed-by: crossplane-ucp
+          - name: service-quota
+            base:
+              apiVersion: v1
+              kind: ResourceQuota
+              metadata:
+                name: default-compute-quota
+              spec:
+                hard:
+                  requests.cpu: "500m"
+                  requests.memory: "512Mi"
+                  limits.cpu: "1"
+                  limits.memory: "1Gi"
+        patches:
+          - type: FromCompositeFieldPath
+            fromFieldPath: metadata.name
+            toFieldPath: metadata.name
+            transforms:
+              - type: string
+                string:
+                  fmt: "svc-%s"
+          - type: FromCompositeFieldPath
+            fromFieldPath: spec.tier
+            toFieldPath: metadata.labels[platform.local/tier]
+          - type: FromCompositeFieldPath
+            fromFieldPath: metadata.name
+            toFieldPath: spec.resources[1].base.metadata.namespace
+            transforms:
+              - type: string
+                string:
+                  fmt: "svc-%s"
