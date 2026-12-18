@@ -30,7 +30,7 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
-              containerPort: 80
+              containerPort: 8080
               protocol: TCP
           envFrom:
             - configMapRef:
@@ -47,13 +47,13 @@ spec:
           readinessProbe:
             httpGet:
               path: /
-              port: http
+              port: 8080
             initialDelaySeconds: 3
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /
-              port: http
+              port: 8080
             initialDelaySeconds: 10
             periodSeconds: 15
           resources:
