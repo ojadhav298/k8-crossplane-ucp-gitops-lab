@@ -9,23 +9,3 @@ labels:
       env: prod
       tier: prod
     includeSelectors: false
-patches:
-  - target:
-      kind: Deployment
-      name: checkout-ledger-service
-    patch: |-
-      - op: replace
-        path: /spec/replicas
-        value: 3
-  - target:
-      kind: ConfigMap
-      name: checkout-ledger-config
-    patch: |-
-      - op: replace
-        path: /data/LOG_LEVEL
-        value: "warn"
-patches:
-  - path: patch-emptydir.yaml
-    target:
-      kind: Deployment
-      name: checkout-ledger-service
