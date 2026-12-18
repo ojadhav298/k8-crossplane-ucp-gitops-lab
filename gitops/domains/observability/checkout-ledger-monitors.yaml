@@ -1,0 +1,50 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: checkout-ledger-service
+  namespace: team-checkout-prod
+  labels:
+    app: checkout-ledger-service
+    team: checkout
+    env: prod
+spec:
+  selector:
+    matchLabels:
+      app: checkout-ledger-service
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: checkout-ledger-slo-rules
+  namespace: team-checkout-prod
+  labels:
+    app: checkout-ledger-service
+    team: checkout
+    env: prod
+spec:
+  groups:
+    - name: checkout-ledger.rules
+      rules:
+        - alert: CheckoutLedgerHighErrorRate
+          expr: |
+            sum(rate(http_requests_total{namespace="team-checkout-prod",status=~"5.."}[5m]))
+            / clamp_min(sum(rate(http_requests_total{namespace="team-checkout-prod"}[5m])), 1)
+            > 0.02
+          for: 5m
+          labels:
+            severity: page
+            team: checkout
+          annotations:
+            summary: "Checkout ledger 5xx rate above 2% in prod"
+        - alert: CheckoutLedgerPDBAtRisk
+          expr: kube_poddisruption_budget_status_current_healthy{namespace="team-checkout-prod"} <= kube_poddisruption_budget_status_desired_healthy{namespace="team-checkout-prod"}
+          for: 10m
+          labels:
+            severity: warning
+            team: checkout
+          annotations:
+            summary: "No disruption budget headroom left for checkout-ledger-service"
