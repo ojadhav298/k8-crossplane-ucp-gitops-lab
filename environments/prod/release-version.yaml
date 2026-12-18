@@ -4,5 +4,5 @@ metadata:
   name: platform-release-metadata
   namespace: crossplane-system
 data:
-  environment: "prod"
-  platform_version: "v0.1.0-prod"
+  environment: "uat"
+  platform_version: "v0.1.1-uat"

@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger-core
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: ledger-core } }
+  template:
+    metadata: { labels: { app: ledger-core } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: ledger-core
+          image: meridian/ledger-core:v1.2.0-arm64
+          ports: [{ containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8080 }, initialDelaySeconds: 2, periodSeconds: 5 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-gateway
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: edge-gateway } }
+  template:
+    metadata: { labels: { app: edge-gateway } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: edge-gateway
+          image: meridian/edge-gateway:v1.2.0-arm64
+          env: [{ name: LEDGER_CORE_URL, value: "http://ledger-core:8080" }]
+          ports: [{ containerPort: 8081 }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8081 }, initialDelaySeconds: 2, periodSeconds: 5 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: risk-scorer
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: risk-scorer } }
+  template:
+    metadata: { labels: { app: risk-scorer } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: risk-scorer
+          image: meridian/risk-scorer:v1.2.0-arm64
+          ports: [{ containerPort: 8082 }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8082 }, initialDelaySeconds: 3, periodSeconds: 5 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-ui
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: web-ui } }
+  template:
+    metadata: { labels: { app: web-ui } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 101 }
+      containers:
+        - name: web-ui
+          image: meridian/web-ui:v1.2.0-arm64
+          ports: [{ containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8080 }, initialDelaySeconds: 2, periodSeconds: 5 }
