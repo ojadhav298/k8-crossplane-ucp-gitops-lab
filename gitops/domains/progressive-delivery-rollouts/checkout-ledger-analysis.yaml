@@ -1,0 +1,81 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: checkout-ledger-success-rate
+  namespace: team-checkout-prod
+  labels:
+    app: checkout-ledger-service
+    team: checkout
+    env: prod
+spec:
+  args:
+    - name: service-name
+      value: checkout-ledger-service
+  metrics:
+    - name: success-rate
+      interval: 1m
+      successCondition: result[0] >= 0.98
+      failureLimit: 2
+      provider:
+        prometheus:
+          address: http://prometheus-operated.monitoring.svc.cluster.local:9090
+          query: |
+            sum(rate(http_requests_total{namespace="team-checkout-prod",status!~"5.."}[5m]))
+            / clamp_min(sum(rate(http_requests_total{namespace="team-checkout-prod"}[5m])), 1)
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: checkout-ledger-rollout
+  namespace: team-checkout-prod
+  labels:
+    app: checkout-ledger-service
+    team: checkout
+    env: prod
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: checkout-ledger-service
+  strategy:
+    canary:
+      maxSurge: 1
+      maxUnavailable: 0
+      steps:
+        - setWeight: 20
+        - pause: { duration: 2m }
+        - analysis:
+            templates:
+              - templateName: checkout-ledger-success-rate
+        - setWeight: 50
+        - pause: { duration: 5m }
+  template:
+    metadata:
+      labels:
+        app: checkout-ledger-service
+        team: checkout
+        env: prod
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
