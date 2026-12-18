@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meridian Core Platform — Ledger Console</title>
+  </head>
+  <body>
+    <h1>Meridian Core Platform</h1>
+    <p>Slice 4 UI placeholder (<code>linux/arm64</code>). Route ledger writes via <code>edge-gateway</code>.</p>
+    <button id="send">Post Sample Entry</button>
+    <pre id="out"></pre>
+    <script>
+      document.getElementById("send").onclick = async () => {
+        const key = "demo-" + Date.now();
+        const res = await fetch("/v1/entries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+          body: JSON.stringify({ account_id: "acct-1001", amount_minor: 25000, currency: "USD" })
+        });
+        document.getElementById("out").textContent = res.status + " " + await res.text();
+      };
+    </script>
+  </body>
+</html>
