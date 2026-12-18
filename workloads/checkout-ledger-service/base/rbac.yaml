@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: checkout-ledger-sa
+  labels:
+    app: checkout-ledger-service
+    team: checkout
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: checkout-ledger-config-reader
+  labels:
+    app: checkout-ledger-service
+    team: checkout
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: checkout-ledger-config-reader-binding
+  labels:
+    app: checkout-ledger-service
+    team: checkout
+subjects:
+  - kind: ServiceAccount
+    name: checkout-ledger-sa
+roleRef:
+  kind: Role
+  name: checkout-ledger-config-reader
+  apiGroup: rbac.authorization.k8s.io
