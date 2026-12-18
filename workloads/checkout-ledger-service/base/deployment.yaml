@@ -7,12 +7,6 @@ metadata:
     team: checkout
 spec:
   replicas: 1
-  revisionHistoryLimit: 5
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
   selector:
     matchLabels:
       app: checkout-ledger-service
@@ -23,6 +17,7 @@ spec:
         team: checkout
     spec:
       serviceAccountName: checkout-ledger-sa
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -40,6 +35,15 @@ spec:
           envFrom:
             - configMapRef:
                 name: checkout-ledger-config
+          volumeMounts:
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+            - name: nginx-run
+              mountPath: /run
+            - name: nginx-tmp
+              mountPath: /tmp
+            - name: nginx-confd
+              mountPath: /etc/nginx/conf.d
           readinessProbe:
             httpGet:
               path: /
@@ -64,15 +68,6 @@ spec:
             capabilities:
               drop:
                 - ALL
-        volumeMounts:
-          - name: nginx-cache
-            mountPath: /var/cache/nginx
-          - name: nginx-run
-            mountPath: /run
-          - name: nginx-tmp
-            mountPath: /tmp
-          - name: nginx-confd
-            mountPath: /etc/nginx/conf.d
       volumes:
         - name: nginx-cache
           emptyDir: {}
