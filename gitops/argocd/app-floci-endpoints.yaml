@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app-floci-endpoints
+  namespace: argocd
+spec:
+  project: platform-core
+  source:
+    repoURL: https://github.com/ojadhav298/k8-crossplane-ucp-gitops-lab.git
+    targetRevision: main
+    path: gitops/domains/floci-endpoints
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: team-checkout-prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
