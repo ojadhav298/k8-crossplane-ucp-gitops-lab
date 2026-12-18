@@ -24,6 +24,11 @@ spec:
                   value: test
                 - name: AWS_SECRET_ACCESS_KEY
                   value: test
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: ledger-pg-creds
+                      key: POSTGRES_PASSWORD
               command: ["sh", "-c"]
               args:
                 - |
@@ -34,9 +39,16 @@ spec:
                   RECEIPT=$(echo "$MSGS" | sed -n 's/.*"ReceiptHandle": *"\([^"]*\)".*/\1/p' | head -n1)
                   if [ -n "$RECEIPT" ]; then
                     TS=$(date -u +%Y%m%dT%H%M%SZ)
+                    TX_ID="BATCH#${TS}"
                     aws --endpoint-url="$FLOCI_ENDPOINT" dynamodb put-item \
                       --table-name "$DDB_TABLE" \
-                      --item "{\"pk\":{\"S\":\"BATCH#${TS}\"},\"sk\":{\"S\":\"EVENT#RECONCILED\"},\"source\":{\"S\":\"cronjob\"}}"
+                      --item "{\"pk\":{\"S\":\"${TX_ID}\"},\"sk\":{\"S\":\"EVENT#RECONCILED\"},\"source\":{\"S\":\"cronjob\"}}"
+                    if command -v psql >/dev/null 2>&1; then
+                      psql -h "$PG_HOST" -p "${PG_PORT:-5432}" -U "$PG_USER" -d "$PG_DB" -c \
+                        "INSERT INTO ledger_events (tx_id, stage, source) VALUES ('${TX_ID}', 'RECONCILED', 'cronjob');"
+                    else
+                      echo "psql not in amazon/aws-cli image; skipping SQL write until using a pg-enabled image"
+                    fi
                     aws --endpoint-url="$FLOCI_ENDPOINT" sqs delete-message \
                       --queue-url "$SQS_QUEUE_URL" --receipt-handle "$RECEIPT"
                   fi

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ledger-db-init-sql
+  namespace: floci-aws-lab
+data:
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS ledger_events (
+      id SERIAL PRIMARY KEY,
+      tx_id TEXT NOT NULL,
+      stage TEXT NOT NULL,
+      source TEXT NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
