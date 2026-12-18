@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: checkout-ledger-nginx-conf
+  labels:
+    app: checkout-ledger-service
+    team: checkout
+data:
+  default.conf: |
+    server {
+      listen 80;
+      server_name _;
+      location / {
+        return 200 '{"status":"ok"}';
+        add_header Content-Type application/json;
+      }
+    }
