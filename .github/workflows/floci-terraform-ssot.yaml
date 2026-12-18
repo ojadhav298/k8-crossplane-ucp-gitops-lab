@@ -1,0 +1,31 @@
+name: Floci Terraform SSOT
+on:
+  pull_request:
+    paths:
+      - "terraform/floci-aws/**"
+  push:
+    branches: [main]
+    paths:
+      - "terraform/floci-aws/**"
+
+jobs:
+  floci-tf:
+    runs-on: ubuntu-latest
+    services:
+      floci:
+        image: floci/floci:latest
+        ports:
+          - 4566:4566
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Validate & Plan
+        working-directory: terraform/floci-aws
+        run: |
+          terraform init -input=false
+          terraform validate
+          terraform plan -out=tfplan -input=false
+      - name: Apply on main (SSOT)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: terraform/floci-aws
+        run: terraform apply -auto-approve -input=false tfplan
