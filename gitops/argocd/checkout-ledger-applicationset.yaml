@@ -18,7 +18,7 @@ spec:
     metadata:
       name: "checkout-ledger-{{.env}}"
     spec:
-      project: default
+      project: workloads-checkout
       source:
         repoURL: https://github.com/ojadhav298/k8-crossplane-ucp-gitops-lab.git
         targetRevision: main

@@ -1,0 +1,48 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform-core
+  namespace: argocd
+spec:
+  description: Core platform, Crossplane UCP, Kyverno policies, and domain controllers
+  sourceRepos:
+    - https://github.com/ojadhav298/k8-crossplane-ucp-gitops-lab.git
+  destinations:
+    - namespace: '*'
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: workloads-checkout
+  namespace: argocd
+spec:
+  description: Tenant project restricted to checkout-ledger workloads
+  sourceRepos:
+    - https://github.com/ojadhav298/k8-crossplane-ucp-gitops-lab.git
+  destinations:
+    - namespace: team-checkout-sandbox
+      server: https://kubernetes.default.svc
+    - namespace: team-checkout-uat
+      server: https://kubernetes.default.svc
+    - namespace: team-checkout-prod
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ''
+      kind: ServiceAccount
+    - group: ''
+      kind: ConfigMap
+    - group: ''
+      kind: Service
+    - group: apps
+      kind: Deployment
+    - group: autoscaling
+      kind: HorizontalPodAutoscaler
+    - group: policy
+      kind: PodDisruptionBudget
+    - group: networking.k8s.io
+      kind: NetworkPolicy
