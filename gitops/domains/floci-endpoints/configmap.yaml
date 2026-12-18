@@ -11,3 +11,5 @@ data:
   AWS_DEFAULT_REGION: "us-east-1"
   CHECKOUT_LEDGER_BUCKET: "checkout-ledger-artifacts-local"
   CHECKOUT_LEDGER_QUEUE: "checkout-ledger-events-local"
+  CHECKOUT_LEDGER_SNS_TOPIC: "checkout-ledger-events-topic-local"
+  CHECKOUT_LEDGER_DDB_TABLE: "checkout-ledger-idempotency-local"
