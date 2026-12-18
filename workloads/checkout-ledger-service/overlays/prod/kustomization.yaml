@@ -24,3 +24,8 @@ patches:
       - op: replace
         path: /data/LOG_LEVEL
         value: "warn"
+patches:
+  - path: patch-emptydir.yaml
+    target:
+      kind: Deployment
+      name: checkout-ledger-service
