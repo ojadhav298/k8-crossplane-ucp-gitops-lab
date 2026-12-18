@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: floci-aws-endpoints
+  namespace: team-checkout-prod
+  labels:
+    app: checkout-ledger-service
+    managed-by: gitops-ssot
+data:
+  AWS_ENDPOINT_URL: "http://host.docker.internal:4566"
+  AWS_DEFAULT_REGION: "us-east-1"
+  CHECKOUT_LEDGER_BUCKET: "checkout-ledger-artifacts-local"
+  CHECKOUT_LEDGER_QUEUE: "checkout-ledger-events-local"
