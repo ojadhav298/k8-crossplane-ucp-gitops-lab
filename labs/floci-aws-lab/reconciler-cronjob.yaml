@@ -1,0 +1,42 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: floci-ledger-reconciler
+  namespace: floci-aws-lab
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: reconciler
+              image: amazon/aws-cli:latest
+              envFrom:
+                - configMapRef:
+                    name: floci-runtime-endpoints
+              env:
+                - name: AWS_ACCESS_KEY_ID
+                  value: test
+                - name: AWS_SECRET_ACCESS_KEY
+                  value: test
+              command: ["sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  MSGS=$(aws --endpoint-url="$FLOCI_ENDPOINT" sqs receive-message \
+                    --queue-url "$SQS_QUEUE_URL" --max-number-of-messages 5 --output json || echo '{}')
+                  echo "$MSGS"
+                  RECEIPT=$(echo "$MSGS" | sed -n 's/.*"ReceiptHandle": *"\([^"]*\)".*/\1/p' | head -n1)
+                  if [ -n "$RECEIPT" ]; then
+                    TS=$(date -u +%Y%m%dT%H%M%SZ)
+                    aws --endpoint-url="$FLOCI_ENDPOINT" dynamodb put-item \
+                      --table-name "$DDB_TABLE" \
+                      --item "{\"pk\":{\"S\":\"BATCH#${TS}\"},\"sk\":{\"S\":\"EVENT#RECONCILED\"},\"source\":{\"S\":\"cronjob\"}}"
+                    aws --endpoint-url="$FLOCI_ENDPOINT" sqs delete-message \
+                      --queue-url "$SQS_QUEUE_URL" --receipt-handle "$RECEIPT"
+                  fi
