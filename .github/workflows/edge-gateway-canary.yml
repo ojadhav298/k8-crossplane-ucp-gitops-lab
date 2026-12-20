@@ -1,0 +1,36 @@
+name: edge-gateway-canary-guard
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/meridian-core/rollouts/**"
+      - "apps/meridian-core/base/**"
+      - "docs/adr/**"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Rollout and AnalysisTemplate YAML
+        run: |
+          python3 - <<'PY'
+          import pathlib, yaml
+          for p in sorted(pathlib.Path("apps/meridian-core/rollouts").glob("*.yaml")):
+              doc = yaml.safe_load(p.read_text())
+              assert doc.get("kind") in ("Rollout", "AnalysisTemplate"), f"Unexpected kind in {p}"
+              if doc["kind"] == "AnalysisTemplate":
+                  raw = p.read_text()
+                  for forbidden in ("account_id", "idempotency_key"):
+                      assert forbidden not in raw, f"High-cardinality label {forbidden} found in {p}"
+              print(f"Validated {p}")
+          PY
+
+      - name: Check for stale Nginx escape regressions
+        run: |
+          if git grep -nE 'proxy_pass.*\\;|web-ui-nginx-fix' -- apps/meridian-core/; then
+            echo "Found stale Nginx fix reference"
+            exit 1
+          fi

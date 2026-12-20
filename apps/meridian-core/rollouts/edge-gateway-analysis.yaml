@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: edge-gateway-slo
+  namespace: meridian-lab
+spec:
+  metrics:
+    - name: error-rate-5xx
+      interval: 30s
+      consecutiveErrorLimit: 2
+      successCondition: "len(result) == 0 || result[0] < 0.01"
+      provider:
+        prometheus:
+          address: http://prometheus-operated.monitoring.svc:9090
+          query: |
+            sum(rate(http_requests_total{namespace="meridian-lab",app="edge-gateway",code=~"5.."}[2m]))
+            / clamp_min(sum(rate(http_requests_total{namespace="meridian-lab",app="edge-gateway"}[2m])), 1)
+    - name: latency-p99-ms
+      interval: 30s
+      consecutiveErrorLimit: 2
+      successCondition: "len(result) == 0 || result[0] < 250"
+      provider:
+        prometheus:
+          address: http://prometheus-operated.monitoring.svc:9090
+          query: |
+            histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{namespace="meridian-lab",app="edge-gateway"}[2m])) by (le)) * 1000
+    - name: latency-p50-ms
+      interval: 30s
+      consecutiveErrorLimit: 3
+      successCondition: "len(result) == 0 || result[0] < 80"
+      provider:
+        prometheus:
+          address: http://prometheus-operated.monitoring.svc:9090
+          query: |
+            histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket{namespace="meridian-lab",app="edge-gateway"}[2m])) by (le)) * 1000

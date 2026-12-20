@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: edge-gateway
+  namespace: meridian-lab
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: edge-gateway
+  template:
+    metadata:
+      labels:
+        app: edge-gateway
+    spec:
+      containers:
+        - name: edge-gateway
+          image: ghcr.io/meridian-core/edge-gateway:v1.2.1-arm64
+          ports:
+            - containerPort: 8081
+              name: http
+  strategy:
+    canary:
+      stableService: edge-gateway-stable
+      canaryService: edge-gateway-canary
+      analysis:
+        templates:
+          - templateName: edge-gateway-slo
+        startingStep: 1
+      steps:
+        - setWeight: 10
+        - pause: { duration: 2m }
+        - setWeight: 25
+        - analysis:
+            templates:
+              - templateName: edge-gateway-slo
+        - setWeight: 50
+        - pause: { duration: 3m }
+        - setWeight: 100
