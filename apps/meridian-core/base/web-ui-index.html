@@ -3,131 +3,267 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Meridian Core Platform — Ledger Workbench</title>
+  <title>Meridian UI — Eco Ledger & Settlement Workbench</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
-    .wrap { max-width: 820px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .badge { background: #1e293b; border: 1px solid #334155; padding: 4px 10px; border-radius: 999px; font-size: 12px; color: #38bdf8; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
-    input, select { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
-    .row { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
-    button { background: #2563eb; color: white; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-    button.sec { background: #334155; }
-    button:hover { opacity: 0.9; }
-    .status { padding: 10px 12px; border-radius: 6px; margin-top: 12px; font-size: 13px; display: none; }
-    .ok { background: #064e3b; border: 1px solid #10b981; color: #a7f3d0; }
-    .dup { background: #78350f; border: 1px solid #f59e0b; color: #fde68a; }
-    .err { background: #7f1d1d; border: 1px solid #ef4444; color: #fecaca; }
+    :root {
+      --bg: #0c1412; --rail: #080e0c; --panel: #13201c; --panel-2: #1b2d27;
+      --border: #264038; --text: #e6f1ed; --muted: #98b2a8; --accent: #34d399;
+      --primary: #059669; --warn: #eab308; --err: #ef4444; --pad: 18px;
+    }
+    body.compact { --pad: 11px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    .app { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
+    .rail { background: var(--rail); border-right: 1px solid var(--border); padding: 18px 14px; display: flex; flex-direction: column; gap: 14px; }
+    .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); }
+    .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .nav button { width: 100%; text-align: left; background: transparent; color: var(--muted); border: 1px solid transparent; padding: 9px 11px; border-radius: 8px; cursor: pointer; font-size: 13px; margin-bottom: 4px; }
+    .nav button.active, .nav button:hover { background: var(--panel-2); color: #fff; border-color: var(--border); }
+    .rail-foot { margin-top: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 11px; font-size: 12px; }
+    .topbar { height: 58px; border-bottom: 1px solid var(--border); padding: 0 22px; display: flex; align-items: center; justify-content: space-between; background: rgba(12,20,18,0.9); position: sticky; top: 0; z-index: 5; }
+    .pills { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--accent); }
+    .content { padding: 22px; max-width: 1140px; width: 100%; }
+    .widgets-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .widget { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .widget .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .widget .v { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: var(--pad); margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+    button.btn { background: var(--primary); color: #fff; border: none; padding: 9px 13px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    button.btn.ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .banner { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: none; }
+    .b-ok { display: block; background: rgba(52,211,153,0.14); border: 1px solid var(--accent); color: #a7f3d0; }
+    .b-dup { display: block; background: rgba(234,179,8,0.14); border: 1px solid var(--warn); color: #fef08a; }
+    .b-err { display: block; background: rgba(239,68,68,0.14); border: 1px solid var(--err); color: #fecaca; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
-    th { color: #94a3b8; font-weight: 500; }
-    pre { background: #0f172a; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 12px; display: none; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; font-size: 12px; }
+    pre { background: var(--bg); border: 1px solid var(--border); padding: 12px; border-radius: 8px; font-size: 12px; overflow: auto; display: none; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(4,10,8,0.78); display: none; align-items: center; justify-content: center; z-index: 20; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 440px; max-width: 92vw; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .sso-grid { display: grid; gap: 8px; margin: 12px 0; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    @media (max-width: 860px) { .app { grid-template-columns: 1fr; } .rail { display: none; } .widgets-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="header">
+  <div class="app">
+    <aside class="rail">
       <div>
-        <h2 style="margin:0;">Meridian Core Platform</h2>
-        <div style="font-size:13px;color:#94a3b8;">Ledger Workbench · Routed via edge-gateway</div>
+        <div class="brand"><span class="dot"></span>Meridian UI</div>
+        <div class="sub">Eco FinTech Workbench · arm64</div>
       </div>
-      <span class="badge">kind:platform-lab · linux/arm64</span>
-    </div>
+      <div class="nav">
+        <button class="active" data-tab="workbench" onclick="setTab('workbench', this)">Ledger Workbench</button>
+        <button data-tab="eco" onclick="setTab('eco', this)">Eco & Telemetry Budget</button>
+        <button data-tab="idempotency" onclick="setTab('idempotency', this)">Idempotency & DLQ</button>
+        <button data-tab="audit" onclick="setTab('audit', this)">SSO & Audit Log</button>
+      </div>
+      <div class="rail-foot">
+        <div style="color:var(--muted);font-size:11px;">SSO SESSION</div>
+        <div id="rail-user" style="font-weight:600;margin-top:2px;">omkar.jadhav@meridian.io</div>
+        <div id="rail-role" style="color:var(--accent);font-size:11px;margin-top:2px;">Okta OIDC · Platform Admin</div>
+        <div class="actions" style="margin-top:8px;">
+          <button class="btn ghost" style="padding:6px 9px;font-size:12px;" onclick="openAuth()">SSO Switch</button>
+          <button class="btn ghost" style="padding:6px 9px;font-size:12px;" onclick="signOut()">Sign Out</button>
+        </div>
+      </div>
+    </aside>
 
-    <div class="card">
-      <div class="grid">
-        <div>
-          <label>Account ID</label>
-          <input id="account" value="acct-demo-001" />
+    <div class="main">
+      <header class="topbar">
+        <div class="pills">
+          <span class="pill">eco: low-poll</span>
+          <span class="pill">kind:platform-lab</span>
+          <span class="pill" id="env-pill">rbac: rw</span>
         </div>
-        <div>
-          <label>Amount</label>
-          <input id="amount" type="number" value="100.00" step="0.01" />
+        <div class="pills">
+          <span class="pill" id="session-ttl">TTL 59:59</span>
+          <button class="btn ghost" style="padding:5px 10px;font-size:12px;" onclick="document.body.classList.toggle('compact')">Density</button>
+          <button class="btn ghost" style="padding:5px 10px;font-size:12px;" onclick="openAuth()">Sign In / SSO</button>
         </div>
-        <div>
-          <label>Currency</label>
-          <select id="currency">
-            <option value="USD">USD</option>
-            <option value="INR">INR</option>
-            <option value="EUR">EUR</option>
-          </select>
-        </div>
-        <div>
-          <label>Idempotency Key</label>
-          <input id="idem" />
-        </div>
-      </div>
-      <div class="row">
-        <button onclick="postEntry()">Post Ledger Entry</button>
-        <button class="sec" onclick="genKey()">New Idempotency Key</button>
-        <button class="sec" onclick="toggleRaw()">Toggle Raw JSON</button>
-      </div>
-      <div id="status" class="status"></div>
-      <pre id="raw"></pre>
-    </div>
+      </header>
 
-    <div class="card">
-      <h3 style="margin-top:0;font-size:15px;">Session Activity</h3>
-      <table>
-        <thead><tr><th>Time</th><th>Entry ID</th><th>Idempotency</th><th>Result</th><th>Latency</th></tr></thead>
-        <tbody id="history"><tr><td colspan="5" style="color:#64748b;">No entries posted yet.</td></tr></tbody>
-      </table>
+      <main class="content">
+        <div class="widgets-4">
+          <div class="widget"><div class="l">Session Entries</div><div class="v" id="k-total">0</div></div>
+          <div class="widget"><div class="l">Idempotent Replays</div><div class="v" id="k-dups">0</div></div>
+          <div class="widget"><div class="l">Avg Latency</div><div class="v" id="k-lat">—</div></div>
+          <div class="widget"><div class="l">Est. Payload Footprint</div><div class="v" id="k-kb" style="color:var(--accent);">0.0 KB</div></div>
+        </div>
+
+        <section id="tab-workbench" class="tab-pane active">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+              <div>
+                <h3 style="margin:0;">Double-Entry & Settlement Dispatch</h3>
+                <div class="sub">Caddy rewrites /api/entries → edge-gateway:8081/v1/entries</div>
+              </div>
+              <div class="pills">
+                <button class="btn ghost" style="padding:5px 9px;font-size:12px;" onclick="preset('settlement')">Preset: Settlement</button>
+                <button class="btn ghost" style="padding:5px 9px;font-size:12px;" onclick="preset('reversal')">Preset: Reversal</button>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div><label>Account ID</label><input id="acct" value="acct-demo-001" /></div>
+              <div><label>Channel</label><select id="channel"><option>INTERNAL</option><option>UPI</option><option>NEFT</option><option>SWIFT</option></select></div>
+              <div><label>Currency</label><select id="currency"><option>USD</option><option>INR</option><option>EUR</option></select></div>
+              <div><label>Amount</label><input id="amount" type="number" step="0.01" value="100.00" /></div>
+              <div><label>Idempotency Key</label><input id="idem" /></div>
+              <div><label>Narrative</label><input id="narrative" value="Eco workbench settlement check" /></div>
+            </div>
+            <div class="actions">
+              <button class="btn write-action" onclick="postEntry(false)">Post Ledger Entry</button>
+              <button class="btn ghost write-action" onclick="replayLast()">Replay Last Key</button>
+              <button class="btn ghost write-action" onclick="postBurst(5)">Burst 5x</button>
+              <button class="btn ghost" onclick="genKey()">New Key</button>
+              <button class="btn ghost" onclick="copyCurl()">Copy cURL</button>
+              <button class="btn ghost" onclick="toggleRaw()">Raw JSON</button>
+            </div>
+            <div id="banner" class="banner"></div>
+            <pre id="raw"></pre>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h3 style="margin:0;font-size:15px;">Session Activity Widget</h3>
+              <button class="btn ghost" style="padding:5px 10px;font-size:12px;" onclick="exportCsv()">Export CSV</button>
+            </div>
+            <table>
+              <thead><tr><th>Time</th><th>Entry ID</th><th>Account</th><th>Amount</th><th>Idempotency Key</th><th>Outcome</th><th>Latency</th></tr></thead>
+              <tbody id="activity"><tr><td colspan="7" style="color:var(--muted);">No entries posted yet.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-eco" class="tab-pane">
+          <div class="card">
+            <h3 style="margin-top:0;">Eco-Friendly UI & Telemetry Budget</h3>
+            <p class="sub">Zero external chart/font CDNs, zstd/gzip compression at Caddy, no background polling loops, and dark-sage surfaces to cut client/network overhead.</p>
+            <div class="grid-2">
+              <div class="widget"><div class="l">Background Polling</div><div class="v" style="font-size:15px;color:var(--accent);">Disabled (On-Demand Only)</div></div>
+              <div class="widget"><div class="l">Static Asset Mode</div><div class="v" style="font-size:15px;">Single-File Inline ConfigMap</div></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-idempotency" class="tab-pane">
+          <div class="card">
+            <h3 style="margin-top:0;">Idempotency & DLQ Inspector</h3>
+            <pre id="idem-log" style="display:block;">Waiting for idempotency events...</pre>
+          </div>
+        </section>
+
+        <section id="tab-audit" class="tab-pane">
+          <div class="card">
+            <h3 style="margin-top:0;">SSO & Operator Audit Trail</h3>
+            <table><thead><tr><th>Time</th><th>Actor</th><th>Provider / Role</th><th>Action</th></tr></thead><tbody id="audit-rows"></tbody></table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="auth-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin:0 0 4px;">Sign In / Single Sign-On</h3>
+      <div class="sub">Simulated enterprise SSO & RBAC guard for Meridian UI</div>
+      <div class="sso-grid">
+        <button class="btn ghost" onclick="ssoLogin('Okta OIDC', 'omkar.jadhav@meridian.io', 'Platform Admin')">Continue with Okta SSO</button>
+        <button class="btn ghost" onclick="ssoLogin('Entra ID SAML', 'release.bot@meridian.io', 'Release Approver')">Continue with Microsoft Entra ID</button>
+        <button class="btn ghost" onclick="ssoLogin('Google Workspace', 'audit.reviewer@meridian.io', 'Read-Only Auditor')">Continue with Google SSO</button>
+      </div>
+      <div class="grid-2">
+        <div><label>Operator Email</label><input id="login-email" value="ops.lead@meridian.io" /></div>
+        <div><label>Role</label><select id="login-role"><option>Platform Admin</option><option>Release Approver</option><option>Read-Only Auditor</option></select></div>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="localLogin()">Sign In</button>
+        <button class="btn ghost" onclick="closeAuth()">Cancel</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const rows = [];
-    function genKey() {
-      document.getElementById('idem').value = 'idem-' + Date.now() + '-' + Math.floor(Math.random()*1000);
+    let session = { signedIn: true, provider: 'Okta OIDC', user: 'omkar.jadhav@meridian.io', role: 'Platform Admin', exp: Date.now() + 3600000 };
+    const history = []; const audit = []; let lastKey = ''; let totalMs = 0; let dupCount = 0; let totalBytes = 0;
+    function recordAudit(action) {
+      audit.unshift({ time: new Date().toLocaleTimeString(), user: session.user, meta: session.provider + ' · ' + session.role, action });
+      document.getElementById('audit-rows').innerHTML = audit.slice(0, 25).map(a => '<tr><td>' + a.time + '</td><td>' + a.user + '</td><td>' + a.meta + '</td><td>' + a.action + '</td></tr>').join('');
     }
-    function toggleRaw() {
-      const el = document.getElementById('raw');
-      el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    function renderAuth() {
+      const ro = !session.signedIn || session.role === 'Read-Only Auditor';
+      document.querySelectorAll('.write-action').forEach(b => b.disabled = ro);
+      document.getElementById('rail-user').textContent = session.signedIn ? session.user : 'Signed out';
+      document.getElementById('rail-role').textContent = session.signedIn ? (session.provider + ' · ' + session.role) : 'Auth required';
+      document.getElementById('env-pill').textContent = 'rbac: ' + (ro ? 'ro' : 'rw');
     }
-    async function postEntry() {
-      const payload = {
-        account_id: document.getElementById('account').value,
-        amount: parseFloat(document.getElementById('amount').value || '0'),
-        currency: document.getElementById('currency').value,
-        idempotency_key: document.getElementById('idem').value
-      };
+    function openAuth() { document.getElementById('auth-modal').classList.add('open'); }
+    function closeAuth() { document.getElementById('auth-modal').classList.remove('open'); }
+    function ssoLogin(provider, user, role) { session = { signedIn: true, provider, user, role, exp: Date.now() + 3600000 }; recordAudit('SSO login (' + provider + ')'); renderAuth(); closeAuth(); }
+    function localLogin() { ssoLogin('Local Creds', document.getElementById('login-email').value || 'operator@meridian.io', document.getElementById('login-role').value); }
+    function signOut() { session.signedIn = false; recordAudit('Signed out'); renderAuth(); }
+    function setTab(id, el) { document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active')); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); document.getElementById('tab-' + id).classList.add('active'); if (el) el.classList.add('active'); }
+    function genKey() { const k = 'idem-' + Date.now() + '-' + Math.floor(Math.random() * 10000); document.getElementById('idem').value = k; return k; }
+    function preset(kind) {
+      if (kind === 'settlement') { document.getElementById('acct').value = 'acct-clearing-001'; document.getElementById('amount').value = '1250.00'; document.getElementById('channel').value = 'NEFT'; }
+      else { document.getElementById('acct').value = 'acct-merchant-042'; document.getElementById('amount').value = '250.00'; document.getElementById('channel').value = 'INTERNAL'; }
+      genKey();
+    }
+    function toggleRaw() { const el = document.getElementById('raw'); el.style.display = el.style.display === 'block' ? 'none' : 'block'; }
+    function buildPayload() {
+      const k = document.getElementById('idem').value || genKey();
+      return { account_id: document.getElementById('acct').value, channel: document.getElementById('channel').value, amount: parseFloat(document.getElementById('amount').value || '0'), currency: document.getElementById('currency').value, narrative: document.getElementById('narrative').value, idempotency_key: k, actor: session.user };
+    }
+    function copyCurl() { const p = buildPayload(); navigator.clipboard?.writeText("curl -s -X POST http://localhost:3001/api/entries -H 'Content-Type: application/json' -H 'Idempotency-Key: " + p.idempotency_key + "' -d '" + JSON.stringify(p) + "'"); showBanner('b-ok', 'Copied cURL command.'); }
+    function showBanner(cls, msg) { const b = document.getElementById('banner'); b.className = 'banner ' + cls; b.textContent = msg; }
+    async function postEntry(reuseKey) {
+      if (!session.signedIn || session.role === 'Read-Only Auditor') { showBanner('b-err', 'Write blocked by RBAC policy.'); return; }
+      if (!reuseKey && !document.getElementById('idem').value) genKey();
+      const payload = buildPayload(); lastKey = payload.idempotency_key;
+      const body = JSON.stringify(payload); totalBytes += new Blob([body]).size;
       const t0 = performance.now();
-      const st = document.getElementById('status');
-      const raw = document.getElementById('raw');
-      st.style.display = 'block';
       try {
-        const res = await fetch('/api/entries', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': payload.idempotency_key },
-          body: JSON.stringify(payload)
-        });
-        const ms = Math.round(performance.now() - t0);
-        const text = await res.text();
-        raw.textContent = text;
-        let data = {};
-        try { data = JSON.parse(text); } catch (_) {}
-        if (res.ok) {
-          const isDup = data.duplicate === true;
-          st.className = 'status ' + (isDup ? 'dup' : 'ok');
-          st.textContent = (isDup ? '200 Idempotent Replay' : '200 Created') + ' — entry_id: ' + (data.entry_id || 'n/a') + ' (' + ms + ' ms)';
-          rows.unshift({ time: new Date().toLocaleTimeString(), id: data.entry_id || 'n/a', idem: payload.idempotency_key, result: isDup ? 'Duplicate' : 'Created', ms });
-        } else {
-          st.className = 'status err';
-          st.textContent = res.status + ' Error from edge-gateway';
-          rows.unshift({ time: new Date().toLocaleTimeString(), id: '-', idem: payload.idempotency_key, result: 'HTTP ' + res.status, ms });
-        }
-        document.getElementById('history').innerHTML = rows.slice(0, 10).map(r =>
-          '<tr><td>' + r.time + '</td><td><code>' + r.id + '</code></td><td><code>' + r.idem + '</code></td><td>' + r.result + '</td><td>' + r.ms + ' ms</td></tr>'
-        ).join('');
-      } catch (e) {
-        st.className = 'status err';
-        st.textContent = 'Request failed: ' + e.message;
-      }
+        const res = await fetch('/api/entries', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': payload.idempotency_key, 'X-Actor': session.user }, body });
+        const ms = Math.round(performance.now() - t0); const text = await res.text();
+        document.getElementById('raw').textContent = text;
+        let data = {}; try { data = JSON.parse(text); } catch (_) {}
+        const isDup = res.ok && data.duplicate === true; if (isDup) dupCount++; totalMs += ms;
+        const entryId = data.entry_id || (res.ok ? 'ok' : 'err');
+        history.unshift({ time: new Date().toLocaleTimeString(), id: entryId, acct: payload.account_id, amt: payload.currency + ' ' + payload.amount.toFixed(2), key: payload.idempotency_key, outcome: res.ok ? (isDup ? 'Duplicate' : 'Created') : ('HTTP ' + res.status), ms });
+        showBanner(res.ok ? (isDup ? 'b-dup' : 'b-ok') : 'b-err', (res.ok ? (isDup ? '200 Idempotent Replay' : '200 Created') : ('HTTP ' + res.status)) + ' · ' + ms + ' ms');
+        document.getElementById('idem-log').textContent = JSON.stringify({ key: payload.idempotency_key, status: res.status, duplicate: isDup, entry_id: entryId, latency_ms: ms }, null, 2);
+        recordAudit('POST /api/entries (' + res.status + ')'); renderStats();
+      } catch (e) { showBanner('b-err', 'Network error: ' + e.message); }
     }
-    genKey();
+    function replayLast() { if (!lastKey) return showBanner('b-dup', 'Post an entry first.'); document.getElementById('idem').value = lastKey; postEntry(true); }
+    async function postBurst(n) { for (let i = 0; i < n; i++) { genKey(); await postEntry(true); } }
+    function renderStats() {
+      document.getElementById('k-total').textContent = history.length;
+      document.getElementById('k-dups').textContent = dupCount;
+      document.getElementById('k-lat').textContent = history.length ? Math.round(totalMs / history.length) + ' ms' : '—';
+      document.getElementById('k-kb').textContent = (totalBytes / 1024).toFixed(1) + ' KB';
+      document.getElementById('activity').innerHTML = history.slice(0, 25).map(r => '<tr><td>' + r.time + '</td><td><code>' + r.id + '</code></td><td>' + r.acct + '</td><td>' + r.amt + '</td><td><code>' + r.key + '</code></td><td>' + r.outcome + '</td><td>' + r.ms + ' ms</td></tr>').join('');
+    }
+    function exportCsv() {
+      const lines = ['time,entry_id,account,amount,idempotency_key,outcome,latency_ms', ...history.map(r => [r.time,r.id,r.acct,r.amt,r.key,r.outcome,r.ms].join(','))];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = 'meridian-ui-ledger.csv'; a.click();
+    }
+    setInterval(() => {
+      const rem = Math.max(0, Math.floor((session.exp - Date.now()) / 1000));
+      document.getElementById('session-ttl').textContent = 'TTL ' + String(Math.floor(rem / 60)).padStart(2, '0') + ':' + String(rem % 60).padStart(2, '0');
+    }, 1000);
+    genKey(); renderAuth(); recordAudit('Session initialized (Okta OIDC)');
   </script>
 </body>
 </html>

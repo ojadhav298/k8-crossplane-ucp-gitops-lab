@@ -1,0 +1,23 @@
+:8080 {
+  encode zstd gzip
+  respond /healthz 200
+
+  handle /api/entries {
+    rewrite * /v1/entries
+    reverse_proxy http://edge-gateway.meridian-lab.svc.cluster.local:8081
+  }
+
+  handle /api/* {
+    reverse_proxy http://edge-gateway.meridian-lab.svc.cluster.local:8081
+  }
+
+  handle /v1/* {
+    reverse_proxy http://edge-gateway.meridian-lab.svc.cluster.local:8081
+  }
+
+  handle {
+    root * /srv
+    try_files {path} /index.html
+    file_server
+  }
+}
