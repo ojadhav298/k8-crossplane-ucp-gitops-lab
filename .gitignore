@@ -1,7 +1,1 @@
 services/edge-gateway-fastapi/.venv/
-
-__pycache__/
-*.py[cod]
-
-__pycache__/
-*.py[cod]
