@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Meridian Core Platform — Ledger Workbench</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .badge { background: #1e293b; border: 1px solid #334155; padding: 4px 10px; border-radius: 999px; font-size: 12px; color: #38bdf8; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+    input, select { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+    .row { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+    button { background: #2563eb; color: white; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    button.sec { background: #334155; }
+    button:hover { opacity: 0.9; }
+    .status { padding: 10px 12px; border-radius: 6px; margin-top: 12px; font-size: 13px; display: none; }
+    .ok { background: #064e3b; border: 1px solid #10b981; color: #a7f3d0; }
+    .dup { background: #78350f; border: 1px solid #f59e0b; color: #fde68a; }
+    .err { background: #7f1d1d; border: 1px solid #ef4444; color: #fecaca; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; font-weight: 500; }
+    pre { background: #0f172a; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 12px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h2 style="margin:0;">Meridian Core Platform</h2>
+        <div style="font-size:13px;color:#94a3b8;">Ledger Workbench · Routed via edge-gateway</div>
+      </div>
+      <span class="badge">kind:platform-lab · linux/arm64</span>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label>Account ID</label>
+          <input id="account" value="acct-demo-001" />
+        </div>
+        <div>
+          <label>Amount</label>
+          <input id="amount" type="number" value="100.00" step="0.01" />
+        </div>
+        <div>
+          <label>Currency</label>
+          <select id="currency">
+            <option value="USD">USD</option>
+            <option value="INR">INR</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+        <div>
+          <label>Idempotency Key</label>
+          <input id="idem" />
+        </div>
+      </div>
+      <div class="row">
+        <button onclick="postEntry()">Post Ledger Entry</button>
+        <button class="sec" onclick="genKey()">New Idempotency Key</button>
+        <button class="sec" onclick="toggleRaw()">Toggle Raw JSON</button>
+      </div>
+      <div id="status" class="status"></div>
+      <pre id="raw"></pre>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;font-size:15px;">Session Activity</h3>
+      <table>
+        <thead><tr><th>Time</th><th>Entry ID</th><th>Idempotency</th><th>Result</th><th>Latency</th></tr></thead>
+        <tbody id="history"><tr><td colspan="5" style="color:#64748b;">No entries posted yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const rows = [];
+    function genKey() {
+      document.getElementById('idem').value = 'idem-' + Date.now() + '-' + Math.floor(Math.random()*1000);
+    }
+    function toggleRaw() {
+      const el = document.getElementById('raw');
+      el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+    async function postEntry() {
+      const payload = {
+        account_id: document.getElementById('account').value,
+        amount: parseFloat(document.getElementById('amount').value || '0'),
+        currency: document.getElementById('currency').value,
+        idempotency_key: document.getElementById('idem').value
+      };
+      const t0 = performance.now();
+      const st = document.getElementById('status');
+      const raw = document.getElementById('raw');
+      st.style.display = 'block';
+      try {
+        const res = await fetch('/api/entries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': payload.idempotency_key },
+          body: JSON.stringify(payload)
+        });
+        const ms = Math.round(performance.now() - t0);
+        const text = await res.text();
+        raw.textContent = text;
+        let data = {};
+        try { data = JSON.parse(text); } catch (_) {}
+        if (res.ok) {
+          const isDup = data.duplicate === true;
+          st.className = 'status ' + (isDup ? 'dup' : 'ok');
+          st.textContent = (isDup ? '200 Idempotent Replay' : '200 Created') + ' — entry_id: ' + (data.entry_id || 'n/a') + ' (' + ms + ' ms)';
+          rows.unshift({ time: new Date().toLocaleTimeString(), id: data.entry_id || 'n/a', idem: payload.idempotency_key, result: isDup ? 'Duplicate' : 'Created', ms });
+        } else {
+          st.className = 'status err';
+          st.textContent = res.status + ' Error from edge-gateway';
+          rows.unshift({ time: new Date().toLocaleTimeString(), id: '-', idem: payload.idempotency_key, result: 'HTTP ' + res.status, ms });
+        }
+        document.getElementById('history').innerHTML = rows.slice(0, 10).map(r =>
+          '<tr><td>' + r.time + '</td><td><code>' + r.id + '</code></td><td><code>' + r.idem + '</code></td><td>' + r.result + '</td><td>' + r.ms + ' ms</td></tr>'
+        ).join('');
+      } catch (e) {
+        st.className = 'status err';
+        st.textContent = 'Request failed: ' + e.message;
+      }
+    }
+    genKey();
+  </script>
+</body>
+</html>
