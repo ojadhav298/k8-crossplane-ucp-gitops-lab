@@ -1,1 +1,5 @@
 services/edge-gateway-fastapi/.venv/
+infra/aws-apigw-edge/override_floci.tf
+infra/aws-apigw-edge/*.tfstate*
+infra/aws-apigw-edge/.terraform/
+tests/__pycache__/
